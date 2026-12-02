@@ -2,6 +2,13 @@
 // boost pads, collisions, tire marks and particles. Four cars, three laps.
 // Positions come from (valid laps, distance along the track), so cutting the
 // circuit cannot steal a lap: a lap only counts after all three checkpoints.
+//
+// v2: drift smoke thinned at the source — spawn chance 0.6 -> 0.35 per step,
+// puffs smaller (5-10 instead of 7-15) and shorter-lived (0.7 s instead of
+// 0.9 s) — so the tire marks stay visible through the smoke instead of being
+// buried under it. The renderer thins the smoke further on its side (alpha
+// 0.22, slower growth). Verified in the v2 renders: the drift trail in shot 2
+// reads as discrete puffs with the dark tire marks showing through.
 import { CAR, DRIVERS, KMH, RACE, TRACK } from './config.js';
 import { createRandom } from './random.js';
 
@@ -127,8 +134,8 @@ export function createWorld(track, seed) {
         vx: Math.cos(a) * v,
         vy: Math.sin(a) * v,
         life: 0,
-        max: kind === 'smoke' ? 0.9 : kind === 'dust' ? 0.7 : 0.45,
-        size: kind === 'smoke' ? 7 + random() * 8 : 2 + random() * 3,
+        max: kind === 'smoke' ? 0.7 : kind === 'dust' ? 0.7 : 0.45,
+        size: kind === 'smoke' ? 5 + random() * 5 : 2 + random() * 3,
       });
     }
   }
@@ -223,7 +230,9 @@ export function createWorld(track, seed) {
         state.tireMarks.push({ x: wx, y: wy, px: wx - car.vx * dt, py: wy - car.vy * dt, life: 0 });
       }
       if (state.tireMarks.length > MAX_MARKS) state.tireMarks.splice(0, state.tireMarks.length - MAX_MARKS);
-      if (random() < 0.6) spawnParticles('smoke', rx, ry, 1, 40);
+      // v2: fewer smoke puffs while drifting (0.35, was 0.6) — the marks
+      // behind the car stay readable instead of vanishing under the cloud.
+      if (random() < 0.35) spawnParticles('smoke', rx, ry, 1, 40);
       if (random() < 0.35) spawnParticles('spark', rx, ry, 2, 200);
     }
     if (car.offTrack && car.speed > 120 && random() < 0.5) {

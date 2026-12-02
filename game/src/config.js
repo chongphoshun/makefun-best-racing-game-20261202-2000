@@ -1,16 +1,26 @@
 // EMBERLINE GRAND PRIX — every tuning number, colour and name in one place.
 // The circuit lives in world units; the renderer shows it through a camera
 // that follows the player's car, so no rule below depends on the screen size.
+//
+// v2: T1 (east end) and T6 (west end) tightened into real hairpins. The v1
+// circuit was flat-out everywhere except the S-curves — targetSpeed 545 at
+// T1 and 522 at T6 — so braking never mattered there. The v2 control points
+// put a sharp kink at each apex (T1 ~72 deg, T6 ~61 deg of heading change
+// across one control point) so the autopilot has to brake: measured
+// targetSpeed dips to 319 at the T1 apex (fraction 0.36) and 321 at the T6
+// apex (fraction 0.88), vs 545 flat-out in v1. Only points 3/4/5 (T1) and
+// 12/13/14 (T6) changed; the grid, the S-curves, the bridge and the
+// straights keep their v1 geometry.
 export const STEP = 1 / 60;
 
 export const WORLD = { width: 2800, height: 1700 };
 
 /** The circuit's centreline, as control points for a closed Catmull-Rom spline. */
 export const TRACK_POINTS = [
-  [420, 1410], [1150, 1420], [1750, 1400], [2150, 1280],
-  [2320, 1000], [2280, 650], [2000, 380], [1500, 300],
+  [420, 1410], [1150, 1420], [1750, 1400], [2050, 1330],
+  [2400, 1010], [2230, 640], [2000, 380], [1500, 300],
   [1100, 300], [900, 420], [760, 330], [600, 430],
-  [400, 550], [260, 850], [240, 1150], [280, 1300],
+  [450, 510], [150, 860], [260, 1160], [280, 1300],
 ];
 
 export const TRACK = {

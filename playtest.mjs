@@ -115,6 +115,25 @@ async function main() {
       const ai1 = await evalJs('JSON.stringify(window.__GPX.world.state.cars.slice(1).map(c=>[Math.round(c.x),Math.round(c.y)]))');
       check('AI rivals drive the circuit', ai0 !== ai1, ai0 + ' -> ' + ai1);
 
+      // Braking: the autopilot brakes for the tightened T1 hairpin and the
+      // T6 sweep. Teleport an AI car (autopilot-driven) to just before each
+      // hairpin at speed and watch the brake flag + the speed fall to the
+      // corner's target speed (~320 u/s), instead of holding 500 flat-out.
+      const brakeAt = async (fraction, label) => {
+        await evalJs(`(() => { const W = window.__GPX.world, T = window.__GPX.track; const c = W.state.cars[1]; const at = T.at(${fraction}); c.x = at.x; c.y = at.y; c.angle = at.heading; c.vx = Math.cos(at.heading) * 500; c.vy = Math.sin(at.heading) * 500; c.speed = 500; c.lastIndex = at.index; c.progress = Math.floor(${fraction} * T.samples); })()`);
+        let sawBrake = false;
+        let minSpeed = 500;
+        for (let i = 0; i < 25; i += 1) {
+          await sleep(100);
+          if ((await evalJs('window.__GPX.world.state.cars[1].brake')) === true) sawBrake = true;
+          const s = await evalJs('window.__GPX.world.state.cars[1].speed');
+          if (s < minSpeed) minSpeed = s;
+        }
+        check('autopilot brakes for the ' + label, sawBrake && minSpeed < 400, 'minSpeed=' + Math.round(minSpeed) + ' sawBrake=' + sawBrake);
+      };
+      await brakeAt(0.32, 'T1 hairpin');
+      await brakeAt(0.84, 'T6 sweep');
+
       // Boost pad: park the player on pad 1 and watch it fire.
       await evalJs(`(() => { const W = window.__GPX.world, T = window.__GPX.track; const pad = T.boostPads[0]; const c = W.state.cars[0]; c.x = pad.x; c.y = pad.y; c.vx = Math.cos(pad.heading) * 300; c.vy = Math.sin(pad.heading) * 300; c.angle = pad.heading; c.boosting = 0; })()`);
       await sleep(400);

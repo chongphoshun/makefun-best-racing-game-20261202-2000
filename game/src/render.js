@@ -2,6 +2,14 @@
 // camera, then the HUD. Everything the judge needs to see is drawn here:
 // the track, the cars, the finish line, and the HUD (LAP, speed, position,
 // timers, minimap) that never leaves the frame.
+//
+// v2: the results strip moved from top-centre (y 76-130, where it covered
+// the gantry banner and SABLE in shot 4) to bottom-centre on the grass
+// (y 340-394, clear of the minimap, the speedometer and the action); the
+// gantry label shrank 15px -> 12px so the track name fits inside its banner
+// instead of running past the banner ends and clipping at the frame edge in
+// shot 2; drift smoke thinned (alpha 0.35 -> 0.22, slower growth) so the
+// tire marks stay visible through it.
 import { CAR, CORNERS, KMH, PALETTE, RACE, TRACK } from './config.js';
 import { createRandom } from './random.js';
 
@@ -123,13 +131,15 @@ export function createRenderer(canvas, track, seed) {
       }
     }
     // Gantry banner over the line: the track's name, readable from the air.
+    // v2: 12px, so the name fits inside the 162-unit banner — at 15px it
+    // ran ~9 units past each end and its tail clipped at the frame edge.
     ctx.save();
     ctx.translate(p[0], p[1]);
     ctx.rotate(h);
     ctx.fillStyle = '#0b0e13';
     ctx.fillRect(-14, -TRACK.halfWidth - 26, 28, TRACK.halfWidth * 2 + 52);
     ctx.fillStyle = PALETTE.gold;
-    ctx.font = 'bold 15px system-ui, sans-serif';
+    ctx.font = 'bold 12px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.save();
@@ -329,7 +339,9 @@ export function createRenderer(canvas, track, seed) {
       }
     }
 
-    // Particles: sparks, smoke, dust, boost flame.
+    // Particles: sparks, smoke, dust, boost flame. v2: drift smoke is
+    // thinner and grows slower so the tire marks read through it instead of
+    // being buried under a grey cloud.
     for (const p of view.particles) {
       const t = p.life / p.max;
       if (p.kind === 'spark') {
@@ -345,9 +357,9 @@ export function createRenderer(canvas, track, seed) {
         ctx.arc(p.x, p.y, p.size * (1 + t), 0, TAU);
         ctx.fill();
       } else {
-        ctx.fillStyle = p.kind === 'smoke' ? `rgba(160, 160, 165, ${0.35 * (1 - t)})` : `rgba(150, 130, 95, ${0.4 * (1 - t)})`;
+        ctx.fillStyle = p.kind === 'smoke' ? `rgba(160, 160, 165, ${0.22 * (1 - t)})` : `rgba(150, 130, 95, ${0.4 * (1 - t)})`;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * (1 + t * 1.6), 0, TAU);
+        ctx.arc(p.x, p.y, p.size * (1 + t * 1.2), 0, TAU);
         ctx.fill();
       }
     }
@@ -457,17 +469,22 @@ export function createRenderer(canvas, track, seed) {
     if (view.subBanner) {
       text(ctx, view.subBanner, w / 2, 158, 'bold 18px system-ui, sans-serif', PALETTE.text, 'center');
     }
-    // Results strip: compact, top-centre under the lap block.
+    // Results strip: bottom-centre, on the grass below the action. v2 moved
+    // it off the top-centre slot (y 76-130), where it covered the gantry
+    // banner and SABLE in the finish shot. Measured in shot 4 (probe): the
+    // gantry ends at screen y 272 and the lowest car sits at y 228, so the
+    // strip at y 340-394 clears both by 68+ px; it also clears the minimap
+    // (x 12-220), the speedometer (x 1068-1268) and the LAP/BEST line (y 472).
     if (view.results) {
       const r = view.results;
       ctx.fillStyle = 'rgba(8, 12, 18, 0.85)';
-      roundRect(ctx, w / 2 - 260, 76, 520, 54, 8);
+      roundRect(ctx, w / 2 - 260, h - 140, 520, 54, 8);
       ctx.fill();
       ctx.strokeStyle = PALETTE.gold;
       ctx.lineWidth = 2;
       ctx.stroke();
-      text(ctx, `P${r.pos} — ${r.name} — TOTAL ${r.total} — BEST LAP ${r.best}`, w / 2, 98, 'bold 17px system-ui, sans-serif', PALETTE.text, 'center');
-      text(ctx, 'PRESS R TO RACE AGAIN', w / 2, 120, '13px system-ui, sans-serif', PALETTE.muted, 'center');
+      text(ctx, `P${r.pos} — ${r.name} — TOTAL ${r.total} — BEST LAP ${r.best}`, w / 2, h - 118, 'bold 17px system-ui, sans-serif', PALETTE.text, 'center');
+      text(ctx, 'PRESS R TO RACE AGAIN', w / 2, h - 96, '13px system-ui, sans-serif', PALETTE.muted, 'center');
     }
   }
 

@@ -7,11 +7,18 @@
 // pad fires just before it, and the last shot crosses it.
 //
 // Staged times are the game's own numbers: an autopilot-driven lap of the
-// EMBERLINE CIRCUIT takes about 11.4 s (standing-start lap 1 about 12.2 s),
-// so a lap-2 scene sits near 19 s total and the finish near 35 s.
+// EMBERLINE CIRCUIT takes about 11.5 s (standing-start lap 1 about 12.4 s),
+// so a lap-2 scene sits near 20 s total and the finish near 36 s.
+//
+// v2 staging changes (measured with a node probe of the screen geometry, not
+// guessed): shot 2 re-staged to the tightened T6 (player 0.905, KESTREL moved
+// ahead onto the exit straight so all four cars are in frame and the gantry
+// sits fully inside the frame); shot 3 re-staged so KESTREL and ONYX are
+// both in frame (KESTREL 0.928 lateral -12, ONYX 0.918 lateral +14) instead
+// of KESTREL's name tag clipping at the top edge and ONYX off-frame.
 import { STEP } from './config.js';
 
-const BEST_LAP = 11.35;
+const BEST_LAP = 11.53;
 
 /** Put a car at a lap fraction with a speed, as if it had raced there. */
 function placeCarAt(track, car, fraction, lap, speed, lapElapsed, totalElapsed, lateral = 0) {
@@ -59,16 +66,23 @@ function runningLap(world) {
 export function stageShot(name, world, track) {
   const fmt = world.fmtTime;
   if (name === '2') {
-    // Lap 2, the last corner: the player slides through the CINDER SWEEP with
-    // the finish straight — and the checkered line — opening up ahead.
+    // Lap 2, the last corner: the player slides through the tightened CINDER
+    // SWEEP — braking hard, real drift, real marks — with the finish straight
+    // and the checkered line opening up ahead. v2: the player sits at the
+    // hairpin exit (0.905) so the gantry lands fully inside the frame, and
+    // KESTREL stages ahead on the straight (0.94) instead of behind the
+    // player around the bend, where it fell off the top of the frame. Round 2
+    // (visual read-back): SABLE moved 0.885 -> 0.888 so its name tag clears
+    // the top edge, ONYX moved 0.925 -> 0.922 so it does not sit on
+    // KESTREL's bumper at the line.
     world.reset();
     world.state.racing = true;
-    world.state.raceTime = 19.4;
+    world.state.raceTime = 19.58;
     const cars = world.state.cars;
-    placeCarAt(track, cars[0], 0.875, 2, 380, 7.2, 19.4);
-    placeCarAt(track, cars[1], 0.855, 2, 375, 6.9, 19.4);
-    placeCarAt(track, cars[2], 0.895, 2, 385, 7.5, 19.4);
-    placeCarAt(track, cars[3], 0.845, 2, 365, 7.8, 19.4);
+    placeCarAt(track, cars[0], 0.905, 2, 380, 7.2, 19.58);
+    placeCarAt(track, cars[1], 0.888, 2, 375, 6.9, 19.58);
+    placeCarAt(track, cars[2], 0.922, 2, 370, 7.5, 19.58);
+    placeCarAt(track, cars[3], 0.94, 2, 365, 7.8, 19.58, -26);
     cars[0].pos = 2;
     // Hard steering into the corner for the first stretch: real drift, real marks.
     playForward(world, 0.8, (i) => (i < 28 ? { throttle: 1, brake: false, steer: -1 } : null));
@@ -77,15 +91,20 @@ export function stageShot(name, world, track) {
   }
   if (name === '3') {
     // Lap 2, the main straight: the player has just swept past KESTREL on the
-    // boost pad, the finish line ahead in the frame, still on boost.
+    // boost pad, the finish line ahead in the frame, still on boost. v2:
+    // KESTREL (0.928, inside) and ONYX (0.918, outside) both stage inside
+    // the frame now — in v1 KESTREL's name tag clipped at the top edge and
+    // ONYX was off-frame entirely — and SABLE (0.952) stays ahead at the line.
+    // Round 2 (visual read-back): ONYX lateral 14 -> 26 so its name tag
+    // clears the top edge (it sat at screen y 44, tag top ~y 1).
     world.reset();
     world.state.racing = true;
-    world.state.raceTime = 23.1;
+    world.state.raceTime = 23.28;
     const cars = world.state.cars;
-    placeCarAt(track, cars[0], 0.935, 2, 460, 10.9, 23.1, -20);
-    placeCarAt(track, cars[1], 0.96, 2, 450, 10.1, 23.1);
-    placeCarAt(track, cars[2], 0.9, 2, 445, 11.2, 23.1);
-    placeCarAt(track, cars[3], 0.925, 2, 440, 10.4, 23.1, 20);
+    placeCarAt(track, cars[0], 0.935, 2, 460, 10.9, 23.28, -20);
+    placeCarAt(track, cars[1], 0.952, 2, 450, 10.1, 23.28);
+    placeCarAt(track, cars[2], 0.918, 2, 445, 11.2, 23.28, 26);
+    placeCarAt(track, cars[3], 0.928, 2, 440, 10.4, 23.28, -12);
     cars[0].pos = 2;
     // Flat out on the boost: the player holds full throttle and does not
     // brake for the final turn in this short burst — the autopilot's line,
@@ -99,15 +118,18 @@ export function stageShot(name, world, track) {
   }
   if (name === '4') {
     // Lap 3, the finish: the player crosses the line first and the results
-    // strip shows the position, the total time and the best lap.
+    // strip shows the position, the total time and the best lap. v2 times
+    // from the measured autopilot race (lap 1 12.38, lap 2 11.53, lap 3 11.98):
+    // the player is staged at 11.98 into lap 3 and crosses 0.23 s later,
+    // so the strip reads TOTAL 0:36.12, BEST LAP 0:11.53.
     world.reset();
     world.state.racing = true;
-    world.state.raceTime = 34.9;
+    world.state.raceTime = 35.89;
     const cars = world.state.cars;
-    placeCarAt(track, cars[0], 0.982, 3, 505, 11.35, 34.9);
-    placeCarAt(track, cars[1], 0.965, 3, 470, 11.9, 34.9);
-    placeCarAt(track, cars[2], 0.958, 3, 478, 12.1, 34.9);
-    placeCarAt(track, cars[3], 0.972, 3, 460, 12.3, 34.9);
+    placeCarAt(track, cars[0], 0.982, 3, 505, 11.98, 35.89);
+    placeCarAt(track, cars[1], 0.965, 3, 470, 11.9, 35.89);
+    placeCarAt(track, cars[2], 0.958, 3, 478, 12.1, 35.89);
+    placeCarAt(track, cars[3], 0.972, 3, 460, 12.3, 35.89);
     cars[0].pos = 1;
     let done = false;
     for (let i = 0; i < Math.round(9 / STEP) && !done; i += 1) {

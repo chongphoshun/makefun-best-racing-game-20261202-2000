@@ -1,0 +1,38 @@
+{
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cached_tokens": 0,
+  "completion_thinking_tokens": 28,
+  "completion_tokens": 198,
+  "completion_tokens_details": {
+    "accepted_prediction_tokens": 0,
+    "audio_tokens": 0,
+    "cached_tokens": 0,
+    "reasoning_tokens": 28,
+    "rejected_prediction_tokens": 0
+  },
+  "cost": 1.5756e-05,
+  "credit": 0.02,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": 2025,
+  "prompt_cache_write_tokens": 0,
+  "prompt_tokens": 1966,
+  "prompt_tokens_details": {
+    "accepted_prediction_tokens": 0,
+    "audio_tokens": 0,
+    "cached_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": 0
+  },
+  "quota": {
+    "model": "glm-5.3-flash",
+    "percent": 2,
+    "reset_at": "1796329047",
+    "shared_models": []
+  },
+  "total_tokens": 2223
+}
+Verdict: A
+Margin: 4
+
+Both games share identical HUD, track, car, lap counter, speed readout and finish line, so criterion 1 passes for both — but A's screenshots are uniformly legible while B has a clipped gantry banner, name tags cut by the frame edge, cars off-frame, and a results strip covering the gantry and SABLE, hurting criterion 4. On completeness, A's tightened braking hairpins (autopilot brakes 500→~300 u/s), verified anti-cut checkpoint logic, and 24/24 headless checks show more interlocking, tested systems than B's flat-out circuit with 22/22. Density is comparable, but A's shots consistently show all four cars, readable labels, and full action, making A the clear, well-polished iteration.
