@@ -16,6 +16,26 @@
 // sits fully inside the frame); shot 3 re-staged so KESTREL and ONYX are
 // both in frame (KESTREL 0.928 lateral -12, ONYX 0.918 lateral +14) instead
 // of KESTREL's name tag clipping at the top edge and ONYX off-frame.
+//
+// v3 staging changes (again probe-measured, same method): shot 2 widens
+// the ONYX–KESTREL gap (ONYX 0.922 -> 0.915, KESTREL 0.94 -> 0.945) —
+// the v2 gap closed to 34 units in 0.5 s because ONYX hits the 0.93 boost
+// pad while KESTREL is already past it, so ONYX rode KESTREL's bumper at
+// exactly the 34-unit collision floor and the two cars read as one. The
+// wider gap absorbs the boost gain: probed final gap 85 units, all four
+// cars in frame, gantry in frame, EMBER P3, player fraction 0.967 (HUD
+// reads T6 with the v3 CORNERS table). Shot 3 moves ONYX to 0.922 lateral
+// +38 (was 0.918 / +26): the v2 ONYX name tag sat 7 px from the top edge
+// (car body 23 px). Moving ONYX back along the track was the wrong
+// direction — it climbs off the top; moving it FORWARD drops it down-right
+// on screen. A full probe grid (onyxF 0.918–0.926 x lat 26–38 x kestrelF
+// 0.928–0.934 x lat -12/-4) left exactly one variant passing every bound
+// (tag top >= 30, car top >= 45, all cars in frame, gap >= 50, gantry in
+// frame, EMBER P1): 0.922 / +38 — tag top 33, car top 49, gap 53,
+// screen (368, 77). KESTREL is unchanged in shot 3. Shots 1 and 4 are
+// untouched in v3: both were verified clean in v2 and the v3 CORNERS
+// table keeps their HUD label ("EMBERLINE STRAIGHT") unchanged, so
+// their frames should render identically to v2.
 import { STEP } from './config.js';
 
 const BEST_LAP = 11.53;
@@ -69,20 +89,26 @@ export function stageShot(name, world, track) {
     // Lap 2, the last corner: the player slides through the tightened CINDER
     // SWEEP — braking hard, real drift, real marks — with the finish straight
     // and the checkered line opening up ahead. v2: the player sits at the
-    // hairpin exit (0.905) so the gantry lands fully inside the frame, and
+    // sweep entry (0.905) so the gantry lands fully inside the frame, and
     // KESTREL stages ahead on the straight (0.94) instead of behind the
     // player around the bend, where it fell off the top of the frame. Round 2
     // (visual read-back): SABLE moved 0.885 -> 0.888 so its name tag clears
     // the top edge, ONYX moved 0.925 -> 0.922 so it does not sit on
-    // KESTREL's bumper at the line.
+    // KESTREL's bumper at the line. v3: ONYX 0.922 -> 0.915 and KESTREL
+    // 0.94 -> 0.945 — the v2 gap still closed to 34 units (the collision
+    // floor) because ONYX hits the 0.93 boost pad while KESTREL is past
+    // it; the wider gap leaves 85 units of daylight between them. The
+    // player ends at fraction 0.967, which the v3 CORNERS table names T6.
+    // Rendered: HUD reads "T6 — CINDER SWEEP", ONYX–KESTREL gap 85 units
+    // on screen, all four cars in frame, gantry fully readable.
     world.reset();
     world.state.racing = true;
     world.state.raceTime = 19.58;
     const cars = world.state.cars;
     placeCarAt(track, cars[0], 0.905, 2, 380, 7.2, 19.58);
     placeCarAt(track, cars[1], 0.888, 2, 375, 6.9, 19.58);
-    placeCarAt(track, cars[2], 0.922, 2, 370, 7.5, 19.58);
-    placeCarAt(track, cars[3], 0.94, 2, 365, 7.8, 19.58, -26);
+    placeCarAt(track, cars[2], 0.915, 2, 370, 7.5, 19.58);
+    placeCarAt(track, cars[3], 0.945, 2, 365, 7.8, 19.58, -26);
     cars[0].pos = 2;
     // Hard steering into the corner for the first stretch: real drift, real marks.
     playForward(world, 0.8, (i) => (i < 28 ? { throttle: 1, brake: false, steer: -1 } : null));
@@ -96,14 +122,19 @@ export function stageShot(name, world, track) {
     // the frame now — in v1 KESTREL's name tag clipped at the top edge and
     // ONYX was off-frame entirely — and SABLE (0.952) stays ahead at the line.
     // Round 2 (visual read-back): ONYX lateral 14 -> 26 so its name tag
-    // clears the top edge (it sat at screen y 44, tag top ~y 1).
+    // clears the top edge (it sat at screen y 44, tag top ~y 1). v3: ONYX
+    // 0.918 -> 0.922, lateral 26 -> 38 — the v2 tag still sat 7 px from the
+    // top edge (car body 23 px); the probe grid's single passing variant
+    // puts the tag top at 33 px and the car top at 49 px, gap to KESTREL 53.
+    // Rendered: ONYX tag fully clear of the top edge, HUD reads
+    // "T6 — CINDER SWEEP", EMBER P1, 287 km/h BOOST.
     world.reset();
     world.state.racing = true;
     world.state.raceTime = 23.28;
     const cars = world.state.cars;
     placeCarAt(track, cars[0], 0.935, 2, 460, 10.9, 23.28, -20);
     placeCarAt(track, cars[1], 0.952, 2, 450, 10.1, 23.28);
-    placeCarAt(track, cars[2], 0.918, 2, 445, 11.2, 23.28, 26);
+    placeCarAt(track, cars[2], 0.922, 2, 445, 11.2, 23.28, 38);
     placeCarAt(track, cars[3], 0.928, 2, 440, 10.4, 23.28, -12);
     cars[0].pos = 2;
     // Flat out on the boost: the player holds full throttle and does not

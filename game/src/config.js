@@ -11,6 +11,23 @@
 // apex (fraction 0.88), vs 545 flat-out in v1. Only points 3/4/5 (T1) and
 // 12/13/14 (T6) changed; the grid, the S-curves, the bridge and the
 // straights keep their v1 geometry.
+//
+// v3: the CORNERS table rebuilt apex-based (it was region-start based, so
+// the HUD named the WRONG corner while the car was in an apex). Measured
+// with a node probe of the real spline: curvature peaks at 0.271, 0.375,
+// 0.498, 0.676/0.709 (the S-curve double apex), 0.793, 0.889 and 0.984
+// (the approach bend onto the straight). The old boundaries sat almost
+// exactly ON the apexes — e.g. T1's apex at 0.375 fell in T2's range
+// (0.27–0.38) — so the HUD read "T2" in the T1 hairpin and "STRAIGHT"
+// in shot 2, where the player ends at fraction 0.967, still sweeping
+// through the final bend. New boundaries are the midpoints between
+// consecutive apexes, so a label always names the corner whose apex is
+// nearest: T1 0.375, T2 0.498, T3 0.676, T4 0.709, T5 0.793, T6 0.889,
+// and the 0.984 approach bend is folded into T6 (one final sweep complex
+// from the west hairpin to the line). The straight is centred on the line
+// (0.0) and re-opens at 0.992, just past the approach bend. Verified by
+// probe: 0.36 reads T1, 0.88 reads T6, 0.967 reads T6, 0.0/0.045 read
+// STRAIGHT. Nothing else in this file changed in v3.
 export const STEP = 1 / 60;
 
 export const WORLD = { width: 2800, height: 1700 };
@@ -68,15 +85,26 @@ export const DRIVERS = [
   { key: 'kestrel', name: 'KESTREL', number: '55', colour: '#14b8a6', dark: '#0c7d71', skill: 0.96, offset: -8 },
 ];
 
+/**
+ * Corner names for the HUD, one section per bend. Each `at` is the START of
+ * the section that carries that name; the lookup takes the last entry whose
+ * `at` is at or before the car's lap fraction. The boundaries are the
+ * midpoints between consecutive measured apexes (see the header note), so
+ * the name on screen is always the corner the car is actually in — the
+ * apex of every named corner lies inside its own section. The straight is
+ * listed twice (0.0 and 0.992) because its section wraps around the line.
+ * Verified by probe and playtest: 0.36 reads T1, 0.88 reads T6, 0.967 reads
+ * T6, 0.0/0.045 read STRAIGHT; the rendered shot 2 HUD reads T6.
+ */
 export const CORNERS = [
   { at: 0.0, name: 'EMBERLINE STRAIGHT' },
-  { at: 0.13, name: 'T1 — EMBERLINE HAIRPIN' },
-  { at: 0.27, name: 'T2 — ASHEN CURVE' },
-  { at: 0.38, name: 'T3 — CINDER CHICANE' },
-  { at: 0.52, name: 'T4 — KESTREL KINK' },
-  { at: 0.66, name: 'T5 — NIGHT BRIDGE' },
-  { at: 0.82, name: 'T6 — CINDER SWEEP' },
-  { at: 0.94, name: 'EMBERLINE STRAIGHT' },
+  { at: 0.19, name: 'T1 — EMBERLINE HAIRPIN' },
+  { at: 0.437, name: 'T2 — ASHEN CURVE' },
+  { at: 0.587, name: 'T3 — CINDER CHICANE' },
+  { at: 0.693, name: 'T4 — KESTREL KINK' },
+  { at: 0.751, name: 'T5 — NIGHT BRIDGE' },
+  { at: 0.841, name: 'T6 — CINDER SWEEP' },
+  { at: 0.992, name: 'EMBERLINE STRAIGHT' },
 ];
 
 export const PALETTE = {

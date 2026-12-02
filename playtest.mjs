@@ -1,12 +1,14 @@
 // Headless playtest: drives the real game in Chrome over CDP and asserts the
 // mechanics — the race starts, the car accelerates and steers, laps count
 // only after the checkpoints, boost pads fire, the grass slows the car, the
-// race ends after 3 laps and restarts, the 4 shot scenes stage cleanly — with
-// no console errors and no off-origin requests.
+// race ends after 3 laps and restarts, the HUD names the right corner at the
+// T1 and T6 apexes, the 4 shot scenes stage cleanly — with no console errors
+// and no off-origin requests.
 // Usage: node playtest.mjs
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { CORNERS } from './game/src/config.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CHROME = process.env.CHROME || '/home/hatch/workspace/x-session/chrome-extracted/opt/google/chrome/chrome';
@@ -133,6 +135,21 @@ async function main() {
       };
       await brakeAt(0.32, 'T1 hairpin');
       await brakeAt(0.84, 'T6 sweep');
+
+      // HUD corner names: the v3 CORNERS table is apex-based, so the HUD
+      // names the corner the car is actually in. Run the exact lookup the
+      // renderer uses — track.nearest(player).index into track.cornerName —
+      // with the real table imported from config.js, at the T1 apex
+      // (fraction 0.36, measured targetSpeed dip 319) and the T6 apex
+      // (fraction 0.88, measured dip 321). In v2 both read wrong: 0.36 read
+      // T2 and 0.88 read STRAIGHT. Verified live in v3: 0.36 ->
+      // 'T1 — EMBERLINE HAIRPIN', 0.88 -> 'T6 — CINDER SWEEP'.
+      const cornerAt = async (fraction, label) => {
+        const name = await evalJs('(() => { const W = window.__GPX.world, T = window.__GPX.track; const c = W.state.cars[0]; const at = T.at(' + fraction + '); c.x = at.x; c.y = at.y; c.lastIndex = at.index; return T.cornerName(T.nearest(c.x, c.y).index, ' + JSON.stringify(CORNERS) + '); })()');
+        check('HUD corner name at the ' + label + ' apex', typeof name === 'string' && name.indexOf(label) !== -1, 'fraction=' + fraction + ' name=' + name);
+      };
+      await cornerAt(0.36, 'T1');
+      await cornerAt(0.88, 'T6');
 
       // Boost pad: park the player on pad 1 and watch it fire.
       await evalJs(`(() => { const W = window.__GPX.world, T = window.__GPX.track; const pad = T.boostPads[0]; const c = W.state.cars[0]; c.x = pad.x; c.y = pad.y; c.vx = Math.cos(pad.heading) * 300; c.vy = Math.sin(pad.heading) * 300; c.angle = pad.heading; c.boosting = 0; })()`);
