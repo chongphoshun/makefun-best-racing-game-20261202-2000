@@ -13,8 +13,7 @@
 // mount point, so deleting it fails the whole run; only the entries inside
 // it are ever cleared (see clearOutput below).
 
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { chmodSync, lstatSync, openSync, readSync, closeSync } from 'node:fs';
+import { chmodSync, closeSync, cpSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -71,7 +70,6 @@ try {
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   console.error(listRefusals(outDir, caps, err));
-  process.exitCode = 1;
   process.exit(1);
 }
 fixModes(outDir);

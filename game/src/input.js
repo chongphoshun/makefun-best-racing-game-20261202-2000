@@ -1,5 +1,5 @@
 // Keyboard + mouse input: arrows/WASD drive, Space brakes, P pauses,
-// Enter/Space/click confirms, R restarts. The game reads a snapshot each
+// Enter/click confirms, R restarts. The game reads a snapshot each
 // step, so a held key is a held pedal.
 export const ACTION_CONFIRM = 1;
 export const ACTION_PAUSE = 2;
@@ -18,7 +18,10 @@ export function createInput(canvas) {
     if (DRIVE_KEYS.has(event.code)) event.preventDefault();
     if (event.repeat) return;
     held.add(event.code);
-    if (event.code === 'Enter' || event.code === 'Space') actions |= ACTION_CONFIRM;
+    // Space is the brake, not a confirm: holding it at the start must not
+    // also reverse the car (brake at a standstill reverses). Enter or a click
+    // confirms; Space only ever brakes.
+    if (event.code === 'Enter') actions |= ACTION_CONFIRM;
     if (event.code === 'KeyP' || event.code === 'Escape') actions |= ACTION_PAUSE;
     if (event.code === 'KeyR') actions |= ACTION_RESTART;
   }

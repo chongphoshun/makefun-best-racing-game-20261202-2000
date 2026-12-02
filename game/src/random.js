@@ -16,8 +16,3 @@ export function createRandom(seed) {
 export function range(random, min, max) {
   return min + random() * (max - min);
 }
-
-/** Pick one entry of `list` from a seeded stream. */
-export function pick(random, list) {
-  return list[Math.floor(random() * list.length) % list.length];
-}

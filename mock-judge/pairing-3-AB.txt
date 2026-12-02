@@ -1,0 +1,37 @@
+{
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "cached_tokens": 0,
+  "completion_thinking_tokens": 1,
+  "completion_tokens": 114,
+  "completion_tokens_details": {
+    "accepted_prediction_tokens": 0,
+    "audio_tokens": 0,
+    "cached_tokens": 0,
+    "reasoning_tokens": 1,
+    "rejected_prediction_tokens": 0
+  },
+  "cost": 1.02258e-05,
+  "credit": 0.02,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": 1427,
+  "prompt_cache_write_tokens": 0,
+  "prompt_tokens": 1368,
+  "prompt_tokens_details": {
+    "accepted_prediction_tokens": 0,
+    "audio_tokens": 0,
+    "cached_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": 0
+  },
+  "quota": {
+    "model": "glm-5.3-flash",
+    "percent": 0,
+    "reset_at": "1796330491",
+    "shared_models": []
+  },
+  "total_tokens": 1541
+}
+Verdict: A
+Margin: 5
+GAME B fails criterion 1 outright — no track, car, lap counter, speed readout, or finish line in any shot — and its panels cover well over the 10% HUD limit. GAME A shows every required element (gantry-marked finish line, 4 named cars, lap counter, speedo, minimap) plus interlocking systems (checkpoints, positions, boost, drift, AI, results, restart) with dense, legible, original branding and no occluding panels.
